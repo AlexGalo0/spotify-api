@@ -13,10 +13,15 @@ export interface AuthenticatedRequest extends Request {
  * Si está expirado, intenta refresh con Spotify usando el refresh_token de la DB.
  */
 export const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-  const accessToken = req.cookies?.spotify_access_token;
+  let accessToken = req.cookies?.spotify_access_token;
+
+  // Fallback: Si el navegador bloqueó la cookie pero el frotend mandó el Bearer Token en el header
+  if (!accessToken && req.headers.authorization?.startsWith('Bearer ')) {
+    accessToken = req.headers.authorization.split(' ')[1];
+  }
 
   if (accessToken) {
-    // Token still valid in cookies
+    // Token still valid in cookies or header
     req.spotifyToken = accessToken;
     return next();
   }
