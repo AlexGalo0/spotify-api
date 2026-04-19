@@ -3,8 +3,6 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import * as dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
-import roastRoutes from './routes/roast.js';
-import aiRoutes from './routes/ai.js';
 import { requireAuth } from './middleware/auth.js';
 
 dotenv.config();
@@ -42,8 +40,6 @@ app.get('/health', (req, res) => {
 
 // Routes Integrations
 app.use('/auth', authRoutes);
-app.use('/api/roast', requireAuth, roastRoutes);
-app.use('/api/ai', requireAuth, aiRoutes);
 
 // Fix para el Redirect URI que está guardado en Spotify como root directo
 app.use('/callback', (req, res, next) => {
