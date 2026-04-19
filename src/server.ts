@@ -13,7 +13,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Allow multiple frontend URLs (local + Vercel)
-const frontendURLs = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',');
+const frontendURLs = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(url => url.trim().replace(/\/$/, ''));
 const allowedOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
@@ -22,8 +22,8 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, Postman, etc.)
-    if (!origin || allowedOrigins.includes(origin)) {
+    // Allow requests with no origin, or matches domain, or is a vercel preview environment
+    if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost') || origin.includes('127.0.0.1')) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
